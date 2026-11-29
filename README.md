@@ -78,3 +78,9 @@ This site assumes it is hosted at the domain root, as it is for `gordonbchen.git
 Computer Modern Serif is served locally from `assets/fonts/`, with regular, italic, bold, and bold-italic faces. Source: https://github.com/dreampulse/computer-modern-web-font. Its license is in `assets/fonts/COMPUTER-MODERN-OFL.txt`.
 
 Change `--font` in `static/style.css` to change the font across the site. The `@font-face` rules at the top load the font files. Embedded PDFs keep their own fonts; equations use MathJax’s mathematical glyphs.
+
+## Themes
+
+Click the Tao symbol to switch between dark and light themes. The symbol rotates 180 degrees, and the choice is remembered in browser storage. Light is the default; a saved dark preference still takes precedence. Both palettes are defined at the top of `static/style.css` (`:root` and `:root:not([data-theme="dark"])`). `static/theme.js` handles the toggle and applies the saved theme before the page paints. The title beside the symbol still links home.
+
+Text weight: edit `--text-weight` in `:root` near the top of `static/style.css`. Use `400` for regular or `600`/`700` for the bundled bold face. These fonts have regular and bold files, so intermediate values do not provide a continuous range of thicknesses. Heading-specific weights remain in `h1` and `.prose h1,.prose h2,.prose h3`.

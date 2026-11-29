@@ -19,10 +19,11 @@ def page(title, body, math=False):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · {esc(CONFIG['title'])}</title><meta name="description" content="{esc(CONFIG['description'])}">
+<script src="/static/theme.js"></script>
 <link rel="icon" type="image/svg+xml" href="/assets/images/tao.svg"><link rel="stylesheet" href="/static/style.css">
 <script src="/static/search.js" defer></script>{math_scripts}</head>
 <body><a class="skip" href="#main">Skip to content</a><div class="shell">
-<header><a class="brand" href="/"><img src="/assets/images/tao.svg" width="32" height="32" alt=""><span>{esc(CONFIG['title'])}</span></a>
+<header><div class="brand"><button id="theme-toggle" type="button" aria-label="Light theme" aria-pressed="true" title="Switch to dark theme" disabled><img src="/assets/images/tao.svg" width="40" height="40" alt=""></button><a href="/">{esc(CONFIG['title'])}</a></div>
 <nav aria-label="Main"><a href="/about/">About</a><a href="/search/">Search <span class="key" aria-hidden="true">/</span></a></nav></header>
 <main id="main">{body}</main></div></body></html>'''
 
