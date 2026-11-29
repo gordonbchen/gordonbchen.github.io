@@ -1,5 +1,5 @@
 ---
-title: oww
+title: laundry
 date: 2026-11-23
 ---
 
