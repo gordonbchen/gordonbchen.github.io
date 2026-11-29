@@ -34,6 +34,17 @@
 :root {
   color-scheme:dark;
   --font:"Computer Modern Serif",serif;
+  /* Font sizes: edit these categories to adjust text across the site. */
+  --size-body:20px;        /* Post text and post titles */
+  --size-brand:28px;       /* Website name */
+  --size-heading:36px;     /* Page titles */
+  --size-label:18px;       /* Navigation, section labels, counts, breadcrumbs */
+  --size-detail:17px;      /* Filepaths and list dates */
+  --size-directory:21px;   /* Topic directory links */
+  --size-post-heading:27px; /* Headings inside posts */
+  --size-post-subheading:23px;
+  --size-search:22px;      /* Search input */
+  --size-code:.9em;
   --text-weight:500; /* 400 = regular; 600 or 700 uses the bundled bold face. */
   --bg:#080a0e;
   --text:#eeeff2;
@@ -57,7 +68,7 @@ body {
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font:var(--text-weight) 20px/1.7 var(--font);
+  font:var(--text-weight) var(--size-body)/1.7 var(--font);
   -webkit-font-smoothing:antialiased}
 .shell {
   max-width:840px;
@@ -84,7 +95,7 @@ header {
   align-items:center;
   gap:12px;
   font-weight:var(--text-weight);
-  font-size:28px}
+  font-size:var(--size-brand)}
 #theme-toggle {
   display:flex;
   align-items:center;
@@ -110,7 +121,7 @@ header {
 nav {
   display:flex;
   gap:24px;
-  font-size:18px;
+  font-size:var(--size-label);
   color:var(--muted)}
 .key {
   font-family:var(--font);
@@ -121,13 +132,13 @@ main {
   min-height:65vh;
   padding:55px 0 70px}
 h1 {
-  font-size:36px;
+  font-size:var(--size-heading);
   line-height:1.25;
   font-weight:550;
 
   margin:0 0 16px}
 h2 {
-  font-size:18px;
+  font-size:var(--size-label);
   font-weight:var(--text-weight);
   color:var(--muted);
   margin:0 0 15px}
@@ -150,9 +161,9 @@ section+section {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  font:var(--text-weight) 21px/1.6 var(--font)}
+  font:var(--text-weight) var(--size-directory)/1.6 var(--font)}
 .count {
-  font:var(--text-weight) 18px var(--font);
+  font:var(--text-weight) var(--size-label) var(--font);
   color:var(--muted)}
 .posts li {
   display:flex;
@@ -171,17 +182,17 @@ section+section {
   font-weight:var(--text-weight)}
 .path {
   display:block;
-  font:var(--text-weight) 17px/1.8 var(--font);
+  font:var(--text-weight) var(--size-detail)/1.8 var(--font);
   overflow-wrap:anywhere}
 .posts time {
-  font:var(--text-weight) 17px/1.8 var(--font);
+  font:var(--text-weight) var(--size-detail)/1.8 var(--font);
   white-space:nowrap;
   padding-top:2px}
 .breadcrumbs {
   display:flex;
   flex-wrap:wrap;
   gap:8px;
-  font:var(--text-weight) 18px/1.8 var(--font);
+  font:var(--text-weight) var(--size-label)/1.8 var(--font);
   margin-bottom:27px}
 .directory-title {
   margin-bottom:32px;
@@ -189,18 +200,18 @@ section+section {
 .post-heading {
   margin-bottom:40px}
 .post-heading time {
-  font-size:18px}
+  font-size:var(--size-label)}
 .prose {
   line-height:1.85;
   overflow-wrap:break-word}
 .prose h1,.prose h2,.prose h3 {
   color:var(--text);
-  font-size:27px;
+  font-size:var(--size-post-heading);
   line-height:1.4;
   font-weight:550;
   margin:38px 0 16px;}
 .prose h3 {
-  font-size:23px}
+  font-size:var(--size-post-subheading)}
 .prose a {
   text-decoration:underline;
   text-underline-offset:3px}
@@ -218,7 +229,7 @@ section+section {
   background:var(--surface)}
 .prose code {
   font-family:var(--font);
-  font-size:.9em}
+  font-size:var(--size-code)}
 .prose blockquote {
   border-left:2px solid var(--muted);
   margin-left:0;
@@ -259,14 +270,14 @@ label {
   margin:25px 0 12px}
 input {
   width:100%;
-  font:var(--text-weight) 22px var(--font);
+  font:var(--text-weight) var(--size-search) var(--font);
   padding:14px 16px;
   background:var(--input-bg);
   color:var(--text);
   border:1px solid var(--input-border);
   border-radius:3px}
 #search-status {
-  font-size:18px;
+  font-size:var(--size-label);
   margin-top:15px}
 .skip {
   position:absolute;
@@ -285,22 +296,22 @@ header {
   gap:18px;
   padding:25px 0 14px}
 .brand {
-  font-size:22px}
+  font-size:calc(var(--size-brand) - 6px)}
 nav {
   gap:25px}
 main {
   padding-top:38px}
 h1 {
-  font-size:32px}
+  font-size:calc(var(--size-heading) - 4px)}
 .posts li {
   gap:10px}
 .posts time {
-  font-size:16px}
+  font-size:calc(var(--size-detail) - 1px)}
 .contacts li {
   gap:12px}
 .contacts a {
   overflow-wrap:anywhere}
 .path {
-  font-size:16px}
+  font-size:calc(var(--size-detail) - 1px)}
 }
 

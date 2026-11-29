@@ -11,16 +11,17 @@ document.addEventListener('keydown', event => {
   if (!input) return;
   const status = document.querySelector('#search-status');
   const results = document.querySelector('#search-results');
-  status.textContent = 'Loading posts…';
+  status.textContent = 'Loading search…';
   try {
     const response = await fetch('/search.json');
     if (!response.ok) throw new Error('Index unavailable');
-    const posts = await response.json();
+    const entries = await response.json();
     input.value = new URLSearchParams(location.search).get('q') || '';
+    let matches = [];
     function render() {
       const query = input.value.trim().toLowerCase().replace(/^\/+/, '');
       const terms = query.split(/\s+/).filter(Boolean);
-      const matches = posts.filter(post => terms.every(term => `${post.path} ${post.title}`.toLowerCase().includes(term)));
+      matches = entries.filter(post => terms.every(term => `${post.path} ${post.title}`.toLowerCase().includes(term)));
       results.replaceChildren();
       const list = document.createElement('ul');
       list.className = 'posts';
@@ -28,26 +29,42 @@ document.addEventListener('keydown', event => {
         const row = document.createElement('li');
         const link = document.createElement('a');
         link.href = post.url;
-        for (const [className, value] of [['post-title', post.title], ['path', post.path]]) {
+        const lines = [['post-title', post.title]];
+        if (post.type !== 'directory') lines.push(['path', post.path]);
+        for (const [className, value] of lines) {
           const span = document.createElement('span');
           span.className = className;
           span.textContent = value;
           link.append(span);
         }
-        const date = document.createElement('time');
-        date.dateTime = post.date;
-        date.textContent = post.date;
-        row.append(link, date);
+        row.append(link);
+        if (post.type === 'directory') {
+          const label = document.createElement('span');
+          label.className = 'count';
+          label.textContent = 'Directory';
+          row.append(label);
+        } else {
+          const date = document.createElement('time');
+          date.dateTime = post.date;
+          date.textContent = post.date;
+          row.append(date);
+        }
         list.append(row);
       }
       results.append(list);
-      status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'post' : 'posts'}` : 'No posts match this path or title.';
+      status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}` : 'No posts or directories match this path or title.';
       const url = new URL(location.href);
       if (input.value) url.searchParams.set('q', input.value);
       else url.searchParams.delete('q');
       history.replaceState(null, '', url);
     }
     input.addEventListener('input', render);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing && matches.length === 1) {
+        event.preventDefault();
+        location.href = matches[0].url;
+      }
+    });
     render();
     input.focus();
   } catch {

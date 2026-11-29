@@ -128,8 +128,10 @@ def build():
         parent = post['path'].rsplit('/', 1)[0]
         write(post['url'], page(post['title'], breadcrumbs(parent) + f'<article><div class="post-heading"><h1>{esc(post["title"])}</h1><time datetime="{post["date"]}">{post["date"]}</time></div><div class="prose">{body}</div></article>', math='$' in post['body'] or '\\[' in post['body']))
     write('/about/', page('About', f'<h1>About</h1><p>{esc(CONFIG["description"])}</p><ul class="contacts"><li><span>{icon('Email')}Email</span><a href="mailto:{esc(CONFIG["email"])}">{esc(CONFIG["email"])}</a></li><li><span>{icon('GitHub')}GitHub</span><a href="{esc(CONFIG["github"])}">{esc(CONFIG["github"].split("/")[-1])}</a></li><li><span>{icon('Twitter')}Twitter</span><a href="{esc(CONFIG["twitter"])}">@{esc(CONFIG["twitter"].split("/")[-1])}</a></li></ul>'))
-    write('/search/', page('Search', '<h1>Search</h1><label for="search">Find a post by path or title</label><input id="search" type="search" placeholder="math/" autocomplete="off" spellcheck="false"><p id="search-status" class="muted" aria-live="polite"></p><div id="search-results"></div><noscript>Search needs JavaScript. You can browse all posts from the <a href="/">homepage</a>.</noscript>'))
-    (OUT / 'search.json').write_text(json.dumps([{k:p[k] for k in ('title', 'date', 'path', 'url')} for p in posts]))
+    write('/search/', page('Search', '<h1>Search</h1><label for="search">Find a post or directory by path or title</label><input id="search" type="search" placeholder="math/" autocomplete="off" spellcheck="false"><p id="search-status" class="muted" aria-live="polite"></p><div id="search-results"></div><noscript>Search needs JavaScript. You can browse all posts from the <a href="/">homepage</a>.</noscript>'))
+    search_entries = [dict(title=d.rsplit('/', 1)[-1] + '/', path=d + '/', url='/' + d + '/', type='directory') for d in directories]
+    search_entries += [dict({k:p[k] for k in ('title', 'date', 'path', 'url')}, type='post') for p in posts]
+    (OUT / 'search.json').write_text(json.dumps(search_entries))
     (OUT / '404.html').write_text(page('404 · Page not found', breadcrumbs('') + '<h1>404</h1><div class="prose"><p class="muted">This page could not be found.</p><p><a href="/">Browse topics</a> or <a href="/search/">search for a post</a>.</p></div>'))
     shutil.copytree(ROOT / 'static', OUT / 'static')
     shutil.copytree(ROOT / 'assets', OUT / 'assets')

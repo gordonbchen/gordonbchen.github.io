@@ -84,3 +84,9 @@ Change `--font` in `static/style.css` to change the font across the site. The `@
 Click the Tao symbol to switch between dark and light themes. The symbol rotates 180 degrees, and the choice is remembered in browser storage. Light is the default; a saved dark preference still takes precedence. Both palettes are defined at the top of `static/style.css` (`:root` and `:root:not([data-theme="dark"])`). `static/theme.js` handles the toggle and applies the saved theme before the page paints. The title beside the symbol still links home.
 
 Text weight: edit `--text-weight` in `:root` near the top of `static/style.css`. Use `400` for regular or `600`/`700` for the bundled bold face. These fonts have regular and bold files, so intermediate values do not provide a continuous range of thicknesses. Heading-specific weights remain in `h1` and `.prose h1,.prose h2,.prose h3`.
+
+## Font size categories
+
+Edit the `--size-*` settings in `:root` near the top of `static/style.css`. `--size-body` controls post text and post titles; `--size-brand` the website name; `--size-heading` page titles; `--size-label` navigation, section labels, counts, and breadcrumbs; `--size-detail` paths and dates; `--size-directory` topic links; `--size-post-heading` and `--size-post-subheading` headings within posts; `--size-search` the input; `--size-code` inline code. Mobile sizes follow these settings automatically.
+
+Search includes directories as well as posts. For example, `math/` includes a link to the math directory, its subdirectories, and matching posts. Directories appear first and are labeled “Directory”; posts retain newest-first order.
