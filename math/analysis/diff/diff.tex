@@ -1,0 +1,70 @@
+\documentclass[12pt, letterpaper]{article}
+\usepackage{amsthm, amsmath, amssymb, graphicx, hyperref, url, pdfpages, setspace}
+\onehalfspacing
+\usepackage[utf8]{inputenc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lemma}[thm]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{defn}[thm]{Definition}
+
+\title{Differentiation}
+\author{Gordon Chen}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{The Chain Rule}
+\begin{thm}
+  Let $f$ be differentiable at $x$ and $g$ be differentiable at $f(x)$.
+  Then $g \circ f$ is differentiable at $x$ and $(g \circ f)'(x) = (g' \circ f(x)) f'(x)$.
+
+  \begin{proof}
+    We want to show that for every $\epsilon > 0$,
+    there exists a $\delta > 0$ such that
+    $|g(f(y)) - g(f(x)) - (g \circ f)'(x) (y-x)| < \epsilon |y-x|$
+    when $|y-x| < \delta$. Let $\epsilon > 0$.
+
+    $g$ is differentiable at $f(x)$ so there exists a $\zeta > 0$ such that
+    $|g(z) - g(f(x)) - g'(f(x)) (z-f(x))| < \frac{\epsilon}{2} |z-f(x)|$
+    when $|z-f(x)| < \zeta$.
+
+    $f$ is differentiable at $x$ so there exists an $\eta > 0$ such that
+    $|f(y) - f(x) - f'(x) (y-x)| < \zeta |y-x|$ when $|y-x| < \eta$.
+
+    Take $\delta < \eta$. Then
+    \begin{align*}
+      |f(y) - f(x) - f'(x) (y-x)| &< \zeta |y-x| \\
+      |f(y) - f(x)| &< (\zeta + |f'(x)|) |y-x|.
+    \end{align*}
+
+    Taking $\delta < \frac{1}{2}$ and $\delta < \frac{\zeta}{2(1 + |f'(x)|)}$ we get
+    $|f(y) - f(x)| < \zeta$, so now we can use differentiability of $g$ where $z = f(y)$.
+    $$|g(f(y)) - g(f(x)) - g'(f(x)) (f(y)-f(x))| < \frac{\epsilon}{2} |f(y)-f(x)|.$$
+    We are also free to force $\zeta < 1$, so adding
+    $|g'(f(x))||f(y) - f(x) - f'(x) (y-x)|$ to the LHS
+    and $|g'(f(x))| \zeta |y-x|$ to the RHS we get
+    \begin{align*}
+      |g(f(y)) - g(f(x)) - g'(f(x)) (f(y)-f(x))| &< \frac{\epsilon}{2} \\
+      |g(f(y)) - g(f(x)) - g'(f(x)) f'(x)(y-x)| &< \frac{\epsilon}{2}
+      + |g'(f(x))| \zeta |y-x|.
+    \end{align*}
+
+    Take $\delta < \frac{\epsilon}{2 \zeta (1+|g'(f(x))|)}$ so then
+    $$|g(f(y)) - g(f(x)) - g'(f(x)) f'(x)(y-x)| < \epsilon$$
+    as desired.
+
+    Collecting all of our restrictions, let
+    $\delta < \min\{\eta, \frac{1}{2}, \frac{\zeta}{2(1 + |f'(x)|)},
+      \frac{\epsilon}{2 \zeta (1+|g'(f(x))|)}\}$.
+  \end{proof}
+\end{thm}
+
+\end{document}
