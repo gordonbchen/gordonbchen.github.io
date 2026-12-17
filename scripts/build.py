@@ -111,7 +111,7 @@ def build():
         if url in urls:
             raise ValueError(f'Post conflicts with topic: {directory}')
         selected = [p for p in posts if p['path'].startswith(directory + '/')]
-        write(url, page(directory + '/', breadcrumbs(directory.rpartition('/')[0]) + f'<h1 class="directory-title">{esc(directory)}/</h1>' + directory_rows(directories, posts, directory) + f'<section><h2>Posts</h2>{rows(selected)}</section>'))
+        write(url, page(directory + '/', f'<h1 class="directory-title">{esc(directory)}/</h1>' + directory_rows(directories, posts, directory) + f'<section><h2>Posts</h2>{rows(selected)}</section>'))
     for post in posts:
         # Protect TeX from Markdown's backslash and underscore handling.
         equations = []
