@@ -35,13 +35,31 @@ Write Markdown here. Inline math: $x^2$. Display math: $$x^2 + y^2 = 1$$.
 
 Use the folder form for images. For a standalone `.md` file, put attachments next to that file. Filenames and folder names become URLs; prefer lowercase names with hyphens. `index.md` represents its containing folder. Front matter supports simple, single-line `title`, `date` (YYYY-MM-DD), and `draft: true` fields. A date is recommended; if omitted, the file's modification date is used. Titles default to the filename.
 
+Click a folder name to expand or collapse it. The arrow on the right opens the folder at its own URL.
+
 Top-level content folders become topics automatically. For example, `physics/notes.md` creates `/physics/` and `/physics/notes/`. Nested folders get topic pages too. A folder with `index.md` is a post, so do not also put other posts inside that folder. Reserved folders: `assets`, `static`, `scripts`, `vendor`, `node_modules`, and names starting with `.` or `_`.
 
-Posts are listed newest first. Search matches path and title; `math/` finds all math posts. Press `/` to open search.
+Posts are listed newest first within each folder. Press `/` to focus homepage search. It filters the tree by title, filename or path. Clear the search to restore your expanded folders.
+
+## Link directly to a PDF
+
+Save the PDF and a short Markdown file together, for example `math/limits.pdf` and `math/limits.md`. Put only this metadata in `limits.md` and leave the body empty.
+
+```markdown
+---
+title: Limits
+date: 2026-12-17
+pdf: limits.pdf
+---
+```
+
+The directory and search results open the PDF directly. The post URL `/math/limits/` also forwards to it. The `pdf` path is relative to the Markdown file. For a LaTeX project like `math/analysis/diff/index.md`, use `pdf: latexbuild/diff.pdf`. Commit the compiled PDF with the Markdown file.
+
+To include commentary or project links, omit the `pdf` field and link to the PDF in the post body with `[Open PDF](limits.pdf)`.
 
 ## Tweak the site
 
-- `site.json`: name, description, contact links, number of recent posts.
+- `site.json`: name, description, contact links.
 - `static/style.css`: colors, typography, width, spacing.
 - `scripts/build.py`: HTML templates and content discovery.
 - `static/search.js`: browser search.
@@ -87,6 +105,6 @@ Text weight: edit `--text-weight` in `:root` near the top of `static/style.css`.
 
 ## Font size categories
 
-Edit the `--size-*` settings in `:root` near the top of `static/style.css`. `--size-body` controls post text and post titles; `--size-brand` the website name; `--size-heading` page titles; `--size-label` navigation, section labels, counts, and breadcrumbs; `--size-detail` paths and dates; `--size-directory` topic links; `--size-post-heading` and `--size-post-subheading` headings within posts; `--size-search` the input; `--size-code` inline code. Mobile sizes follow these settings automatically.
+Edit the `--size-*` settings in `:root` near the top of `static/style.css`. `--size-body` controls post text and post titles; `--size-brand` the website name; `--size-heading` page titles; `--size-label` navigation, section labels and breadcrumbs; `--size-detail` paths and dates; `--size-directory` topic links; `--size-post-heading` and `--size-post-subheading` headings within posts; `--size-search` the input; `--size-code` inline code. Mobile sizes follow these settings automatically.
 
 Search includes directories as well as posts. For example, `math/` includes a link to the math directory, its subdirectories, and matching posts. Directories appear first and are labeled “Directory”; posts retain newest-first order.

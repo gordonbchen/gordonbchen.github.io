@@ -5,6 +5,7 @@ import html
 import json
 import re
 import shutil
+from urllib.parse import quote
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +15,8 @@ EXCLUDED = {'scripts', 'static', 'assets', 'vendor', 'node_modules'}
 esc = lambda value: html.escape(str(value), quote=True)
 
 
-def page(title, body, math=False):
+def page(title, body, math=False, show_search=True):
+    search_link = '' if not show_search else '<a href="/#search">Search <span class="key" aria-hidden="true">/</span></a>'
     math_scripts = r'''<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]}};</script><script async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>''' if math else ''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +26,7 @@ def page(title, body, math=False):
 <script src="/static/search.js" defer></script>{math_scripts}</head>
 <body><a class="skip" href="#main">Skip to content</a><div class="shell">
 <header><div class="brand"><button id="theme-toggle" type="button" aria-label="Light theme" aria-pressed="true" title="Switch to dark theme" disabled><img src="/assets/images/tao.svg" width="40" height="40" alt=""></button><a href="/">{esc(CONFIG['title'])}</a></div>
-<nav aria-label="Main"><a href="/about/">About</a><a href="/search/">Search <span class="key" aria-hidden="true">/</span></a></nav></header>
+<nav aria-label="Main"><a href="/about/">About</a>{search_link}</nav></header>
 <main id="main">{body}</main></div></body></html>'''
 
 
@@ -32,10 +34,6 @@ def write(url, content):
     target = OUT / url.strip('/') / 'index.html'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content)
-
-
-def rows(posts):
-    return '<ul class="posts">' + ''.join(f'<li><a href="{p["url"]}"><span class="post-title">{esc(p["title"])}</span><span class="path">{esc(p["path"])}</span></a><time datetime="{p["date"]}">{p["date"]}</time></li>' for p in posts) + '</ul>'
 
 
 def breadcrumbs(path):
@@ -47,16 +45,43 @@ def breadcrumbs(path):
     return '<nav class="breadcrumbs" aria-label="Breadcrumb">' + '<span aria-hidden="true">/</span>'.join(links) + '</nav>'
 
 
-def directory_rows(directories, posts, parent=''):
-    children = [d for d in directories if d.rpartition('/')[0] == parent]
-    if not children:
-        return ''
-    rows = []
-    for child in children:
-        count = sum(p['path'].startswith(child + '/') for p in posts)
-        label = child.rsplit('/', 1)[-1]
-        rows.append(f'<li><a href="/{esc(child)}/"><span>{esc(label)}/</span><span class="count">{count} {"post" if count == 1 else "posts"}</span></a></li>')
-    return '<section><h2>' + ('Subtopics' if parent else 'Topics') + '</h2><ul class="directories">' + ''.join(rows) + '</ul></section>'
+def directory_pages(directories, posts):
+    search = (
+        '<div class="search-bar" hidden><input id="search" type="search" aria-label="Search posts and folders" '
+        'placeholder="Search" autocomplete="off" spellcheck="false">'
+        '<span class="key" aria-hidden="true">/</span></div>'
+        '<p id="search-status" class="muted" role="status"></p>'
+    )
+    folders = {}
+    files = {}
+    for directory in directories:
+        folders.setdefault(directory.rpartition('/')[0], []).append(directory)
+    for post in posts:
+        files.setdefault(post['path'].rpartition('/')[0], []).append(post)
+
+    # Build children first so each subtree can also appear on its parent page.
+    trees = {}
+    for parent in reversed(['', *directories]):
+        rows = []
+        for child in folders.get(parent, []):
+            label = esc(child.rsplit('/', 1)[-1])
+            action = f'Open /{esc(child)}/'
+            rows.append(
+                f'<li class="folder"><details><summary>{label}/</summary>{trees[child]}</details>'
+                f'<a class="open-folder" href="/{esc(child)}/" aria-label="{action}" title="{action}">'
+                '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" '
+                'stroke-width="1.5" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a></li>'
+            )
+        for post in files.get(parent, []):
+            filename = post['path'].rsplit('/', 1)[-1]
+            rows.append(
+                f'<li><a class="file" href="{esc(post["url"])}"><span>{esc(post["title"])}</span>'
+                f'<small class="file-meta"><span>{esc(filename)}</span> '
+                f'<time datetime="{post["date"]}">{post["date"]}</time></small></a></li>'
+            )
+        trees[parent] = '<ul class="directory">' + ''.join(rows) + '</ul>'
+        heading = f'<h1 class="directory-title">{esc(parent)}/</h1>' if parent else search
+        write(f'/{parent}/' if parent else '/', page(parent + '/' if parent else 'Posts', heading + trees[parent], show_search=bool(parent)))
 
 
 def icon(name):
@@ -92,6 +117,13 @@ def build():
             relative = source.relative_to(ROOT)
             path = relative.parent if source.stem == 'index' else relative.with_suffix('')
             url = '/' + path.as_posix() + '/'
+            if 'pdf' in meta:
+                if raw.strip():
+                    raise ValueError(f'{source}: direct PDF posts must have an empty body')
+                pdf = (source.parent / meta['pdf']).resolve()
+                if not pdf.is_relative_to(folder) or pdf.suffix.lower() != '.pdf' or not pdf.is_file():
+                    raise ValueError(f'{source}: expected a PDF in {folder.name}/, got {meta["pdf"]}')
+                url = '/' + quote(pdf.relative_to(ROOT).as_posix())
             post_date = meta.get('date', date.fromtimestamp(source.stat().st_mtime).isoformat())
             date.fromisoformat(post_date)
             title = meta.get('title', source.stem.replace('-', ' ').replace('_', ' ').capitalize())
@@ -104,15 +136,17 @@ def build():
                 shutil.copy2(source, target)
     posts.sort(key=lambda p: (p['date'], p['path']), reverse=True)
     directories = sorted({ '/'.join(p['path'].split('/')[:i]) for p in posts for i in range(1, len(p['path'].split('/'))) })
-    write('/', page('Posts', directory_rows(directories, posts) + f'<section><h2>Recent posts</h2>{rows(posts[:CONFIG["recent_posts"]])}</section>'))
-    urls = {p['url'] for p in posts}
-    for directory in directories:
-        url = '/' + directory + '/'
-        if url in urls:
-            raise ValueError(f'Post conflicts with topic: {directory}')
-        selected = [p for p in posts if p['path'].startswith(directory + '/')]
-        write(url, page(directory + '/', f'<h1 class="directory-title">{esc(directory)}/</h1>' + directory_rows(directories, posts, directory) + f'<section><h2>Posts</h2>{rows(selected)}</section>'))
+    conflicts = set(directories).intersection(p['path'] for p in posts)
+    if conflicts:
+        raise ValueError(f'Post conflicts with topic: {min(conflicts)}')
+    directory_pages(directories, posts)
     for post in posts:
+        if post['url'].lower().endswith('.pdf'):
+            # Preserve bookmarked post URLs while directory links skip this page.
+            url = esc(post['url'])
+            write('/' + post['path'] + '/', f'<!doctype html><meta charset="utf-8"><title>{esc(post["title"])}</title>'
+                  f'<meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Open PDF</a>')
+            continue
         # Protect TeX from Markdown's backslash and underscore handling.
         equations = []
         def protect(match):
@@ -127,12 +161,13 @@ def build():
             body = re.sub(r'(src|href)="(?![a-z]+:|/|#)([^"]+)"', r'\1="../\2"', body)
         parent = post['path'].rsplit('/', 1)[0]
         write(post['url'], page(post['title'], breadcrumbs(parent) + f'<article><div class="post-heading"><h1>{esc(post["title"])}</h1><time datetime="{post["date"]}">{post["date"]}</time></div><div class="prose">{body}</div></article>', math='$' in post['body'] or '\\[' in post['body']))
-    write('/about/', page('About', f'<h1>About</h1><p>{esc(CONFIG["description"])}</p><ul class="contacts"><li><span>{icon('Email')}Email</span><a href="mailto:{esc(CONFIG["email"])}">{esc(CONFIG["email"])}</a></li><li><span>{icon('GitHub')}GitHub</span><a href="{esc(CONFIG["github"])}">{esc(CONFIG["github"].split("/")[-1])}</a></li><li><span>{icon('Twitter')}Twitter</span><a href="{esc(CONFIG["twitter"])}">@{esc(CONFIG["twitter"].split("/")[-1])}</a></li></ul>'))
-    write('/search/', page('Search', '<h1>Search</h1><label for="search">Find a post or directory by path or title</label><input id="search" type="search" placeholder="math/" autocomplete="off" spellcheck="false"><p id="search-status" class="muted" aria-live="polite"></p><div id="search-results"></div><noscript>Search needs JavaScript. You can browse all posts from the <a href="/">homepage</a>.</noscript>'))
+    write('/about/', page('About', f'<h1>About</h1><p>{esc(CONFIG["description"])}</p><ul class="contacts"><li><span>{icon('Email')}Email</span><a href="mailto:{esc(CONFIG["email"])}">{esc(CONFIG["email"])}</a></li><li><span>{icon('GitHub')}GitHub</span><a href="{esc(CONFIG["github"])}">{esc(CONFIG["github"].split("/")[-1])}</a></li><li><span>{icon('Twitter')}Twitter</span><a href="{esc(CONFIG["twitter"])}">@{esc(CONFIG["twitter"].split("/")[-1])}</a></li></ul>', show_search=False))
+    # Keep existing search bookmarks, including their query strings.
+    write('/search/', '<!doctype html><title>Search</title><script>location.replace("/" + location.search + "#search")</script><a href="/#search">Search</a>')
     search_entries = [dict(title=d.rsplit('/', 1)[-1] + '/', path=d + '/', url='/' + d + '/', type='directory') for d in directories]
     search_entries += [dict({k:p[k] for k in ('title', 'date', 'path', 'url')}, type='post') for p in posts]
     (OUT / 'search.json').write_text(json.dumps(search_entries))
-    (OUT / '404.html').write_text(page('404 · Page not found', breadcrumbs('') + '<h1>404</h1><div class="prose"><p class="muted">This page could not be found.</p><p><a href="/">Browse topics</a> or <a href="/search/">search for a post</a>.</p></div>'))
+    (OUT / '404.html').write_text(page('404 · Page not found', breadcrumbs('') + '<h1>404</h1><div class="prose"><p class="muted">This page could not be found.</p><p><a href="/">Browse topics</a> or <a href="/#search">search for a post</a>.</p></div>'))
     shutil.copytree(ROOT / 'static', OUT / 'static')
     shutil.copytree(ROOT / 'assets', OUT / 'assets')
     (OUT / '.nojekyll').touch()

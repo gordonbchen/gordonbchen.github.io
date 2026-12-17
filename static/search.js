@@ -1,73 +1,68 @@
-// No framework: search the static index using paths and titles.
+const input = document.querySelector('#search');
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.target.matches('input, textarea, [contenteditable]')) {
-    event.preventDefault();
-    if (document.querySelector('#search')) document.querySelector('#search').focus();
-    else location.href = '/search/';
-  }
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey ||
+      event.target.matches('input, textarea, [contenteditable]')) return;
+  event.preventDefault();
+  if (input) input.focus();
+  else location.href = '/#search';
 });
-(async () => {
-  const input = document.querySelector('#search');
-  if (!input) return;
+
+// Save the user's folders per history entry, independently of search expansion.
+const searchQuery = () => input?.value.trim().toLowerCase().replace(/^\/+/, '');
+const folders = [...document.querySelectorAll('.folder details')];
+const folderPath = folder => folder.nextElementSibling.pathname;
+const expanded = new Set(history.state?.expanded || []);
+for (const folder of folders) {
+  const path = folderPath(folder);
+  folder.open = expanded.has(path);
+  folder.addEventListener('toggle', () => {
+    if (searchQuery() || folder.open === expanded.has(path)) return;
+    if (folder.open) expanded.add(path);
+    else expanded.delete(path);
+    history.replaceState({expanded: [...expanded]}, '');
+  });
+}
+
+if (input) {
   const status = document.querySelector('#search-status');
-  const results = document.querySelector('#search-results');
-  status.textContent = 'Loading search…';
-  try {
-    const response = await fetch('/search.json');
-    if (!response.ok) throw new Error('Index unavailable');
-    const entries = await response.json();
-    input.value = new URLSearchParams(location.search).get('q') || '';
-    let matches = [];
-    function render() {
-      const query = input.value.trim().toLowerCase().replace(/^\/+/, '');
-      const terms = query.split(/\s+/).filter(Boolean);
-      matches = entries.filter(post => terms.every(term => `${post.path} ${post.title}`.toLowerCase().includes(term)));
-      results.replaceChildren();
-      const list = document.createElement('ul');
-      list.className = 'posts';
-      for (const post of matches) {
-        const row = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = post.url;
-        const lines = [['post-title', post.title]];
-        if (post.type !== 'directory') lines.push(['path', post.path]);
-        for (const [className, value] of lines) {
-          const span = document.createElement('span');
-          span.className = className;
-          span.textContent = value;
-          link.append(span);
-        }
-        row.append(link);
-        if (post.type === 'directory') {
-          const label = document.createElement('span');
-          label.className = 'count';
-          label.textContent = 'Directory';
-          row.append(label);
-        } else {
-          const date = document.createElement('time');
-          date.dateTime = post.date;
-          date.textContent = post.date;
-          row.append(date);
-        }
-        list.append(row);
-      }
-      results.append(list);
-      status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}` : 'No posts or directories match this path or title.';
-      const url = new URL(location.href);
-      if (input.value) url.searchParams.set('q', input.value);
-      else url.searchParams.delete('q');
-      history.replaceState(null, '', url);
+  const files = [...document.querySelectorAll('.file')];
+  const branches = folders.slice().reverse();
+  input.parentElement.hidden = false;
+  input.value = new URLSearchParams(location.search).get('q') || '';
+  let matches = [];
+
+  function filterTree() {
+    const query = searchQuery();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const matchesAll = text => terms.every(term => text.includes(term));
+    matches = [];
+    for (const file of files) {
+      const match = matchesAll(decodeURI(file.pathname).toLowerCase() + ' ' + file.firstElementChild.textContent.toLowerCase());
+      file.parentElement.hidden = !match;
+      if (match) matches.push(file);
     }
-    input.addEventListener('input', render);
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.isComposing && matches.length === 1) {
-        event.preventDefault();
-        location.href = matches[0].url;
-      }
-    });
-    render();
-    input.focus();
-  } catch {
-    status.textContent = 'Search could not load. Please reload or browse topics from the homepage.';
+    // Work from the leaves up so a matching file keeps all its ancestors.
+    for (const folder of branches) {
+      const path = folderPath(folder);
+      const match = matchesAll(decodeURI(path).toLowerCase());
+      const hasChildren = folder.querySelector(':scope > ul > li:not([hidden])');
+      folder.parentElement.hidden = !match && !hasChildren;
+      folder.open = query ? Boolean(hasChildren) : expanded.has(path);
+      if (match) matches.push(folder.nextElementSibling);
+    }
+    status.textContent = query && !matches.length ? 'No matching files or folders.' : '';
   }
-})();
+
+  input.addEventListener('input', () => {
+    filterTree();
+    const url = new URL(location.href);
+    if (input.value) url.searchParams.set('q', input.value);
+    else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && matches.length === 1) matches[0].click();
+  });
+  filterTree();
+  if (location.hash === '#search') input.focus();
+}

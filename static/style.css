@@ -144,50 +144,67 @@ h2 {
   margin:0 0 15px}
 p {
   margin:0 0 24px}
-.muted,time,.path {
+.muted,time,.file-meta {
   color:var(--muted)}
-section+section {
-  margin-top:45px}
-.directories,.posts,.contacts {
+.directory,.contacts {
   list-style:none;
   margin:0;
   padding:0}
-.directories li {
-  border-top:1px solid var(--line)}
-.directories li:last-child {
-  border-bottom:1px solid var(--line)}
-.directories a {
-  padding:15px 0;
+.directory {
+  --row:40px;
+  line-height:1.35;
+  overflow-wrap:anywhere}
+.directory .directory {
+  margin-left:8px;
+  padding-left:clamp(10px,2vw,20px);
+  border-left:1px solid var(--line)}
+.folder {
+  position:relative}
+.directory summary,.file,.open-folder {
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  font:var(--text-weight) var(--size-directory)/1.6 var(--font)}
-.count {
-  font:var(--text-weight) var(--size-label) var(--font);
+  min-height:var(--row);
+  border-radius:4px}
+.directory summary {
+  margin-right:var(--row);
+  font-size:var(--size-directory);
+  list-style:none}
+.directory summary::-webkit-details-marker {
+  display:none}
+.directory summary::before {
+  content:"";
+  flex:none;
+  width:7px;
+  height:7px;
+  margin:0 13px 0 4px;
+  border:solid var(--muted);
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(-45deg)}
+.directory details[open]>summary::before {
+  transform:translateY(-2px) rotate(45deg)}
+.open-folder {
+  position:absolute;
+  top:0;
+  right:0;
+  width:var(--row);
+  justify-content:center;
   color:var(--muted)}
-.posts li {
+.file {
+  padding:5px 8px 5px 4px;
+  gap:12px;
+  justify-content:space-between}
+.file time {
+  white-space:nowrap}
+.directory summary:hover,.directory a:hover {
+  background:var(--surface);
+  color:var(--text);
+  text-decoration:none}
+.file-meta {
   display:flex;
-  justify-content:space-between;
-  gap:20px;
-  padding:17px 0;
-  border-top:1px solid var(--line)}
-.posts li:last-child {
-  border-bottom:1px solid var(--line)}
-.posts a {
-  min-width:0;
-  display:block;
-  flex:1}
-.post-title {
-  display:block;
-  font-weight:var(--text-weight)}
-.path {
-  display:block;
-  font:var(--text-weight) var(--size-detail)/1.8 var(--font);
-  overflow-wrap:anywhere}
-.posts time {
-  font:var(--text-weight) var(--size-detail)/1.8 var(--font);
-  white-space:nowrap;
-  padding-top:2px}
+  gap:14px;
+  margin-left:auto;
+  text-align:right;
+  font-size:var(--size-detail)}
 .breadcrumbs {
   display:flex;
   flex-wrap:wrap;
@@ -195,7 +212,8 @@ section+section {
   font:var(--text-weight) var(--size-label)/1.8 var(--font);
   margin-bottom:27px}
 .directory-title {
-  margin-bottom:32px;
+  margin-bottom:14px;
+  overflow-wrap:anywhere;
   font-family:var(--font)}
 .post-heading {
   margin-bottom:40px}
@@ -264,14 +282,23 @@ summary {
   width:18px;
   height:18px;
   flex-shrink:0}
-label {
-  display:block;
+.search-bar {
+  position:relative;
+  margin-bottom:16px}
+.search-bar .key {
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  line-height:1.2;
   color:var(--muted);
-  margin:25px 0 12px}
-input {
+  pointer-events:none}
+#search:not(:placeholder-shown)+.key,#search-status:empty {
+  display:none}
+#search {
   width:100%;
   font:var(--text-weight) var(--size-search) var(--font);
-  padding:14px 16px;
+  padding:8px 12px;
   background:var(--input-bg);
   color:var(--text);
   border:1px solid var(--input-border);
@@ -303,15 +330,15 @@ main {
   padding-top:38px}
 h1 {
   font-size:calc(var(--size-heading) - 4px)}
-.posts li {
-  gap:10px}
-.posts time {
+.file {
+  flex-wrap:wrap;
+  gap:0 10px}
+.file-meta {
+  gap:10px;
   font-size:calc(var(--size-detail) - 1px)}
 .contacts li {
   gap:12px}
 .contacts a {
   overflow-wrap:anywhere}
-.path {
-  font-size:calc(var(--size-detail) - 1px)}
 }
 
