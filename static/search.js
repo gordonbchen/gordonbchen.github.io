@@ -11,7 +11,8 @@ document.addEventListener('keydown', event => {
 const searchQuery = () => input?.value.trim().toLowerCase().replace(/^\/+/, '');
 const folders = [...document.querySelectorAll('.folder details')];
 const folderPath = folder => folder.nextElementSibling.pathname;
-const expanded = new Set(history.state?.expanded || []);
+const expanded = new Set(history.state?.expanded ??
+  folders.filter(folder => folder.matches('main > .directory > .folder > details')).map(folderPath));
 for (const folder of folders) {
   const path = folderPath(folder);
   folder.open = expanded.has(path);
