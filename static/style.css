@@ -215,10 +215,20 @@ p {
   margin-bottom:14px;
   overflow-wrap:anywhere;
   font-family:var(--font)}
+.post-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:16px}
+.post-meta .breadcrumbs {
+  margin:0;
+  overflow-wrap:anywhere}
+.post-meta time {
+  font-size:var(--size-detail);
+  white-space:nowrap}
 .post-heading {
-  margin-bottom:40px}
-.post-heading time {
-  font-size:var(--size-label)}
+  margin-bottom:28px}
 .prose {
   line-height:1.85;
   overflow-wrap:break-word}

@@ -160,7 +160,12 @@ def build():
         if post['source'].stem != 'index':
             body = re.sub(r'(src|href)="(?![a-z]+:|/|#)([^"]+)"', r'\1="../\2"', body)
         parent = post['path'].rsplit('/', 1)[0]
-        write(post['url'], page(post['title'], breadcrumbs(parent) + f'<article><div class="post-heading"><h1>{esc(post["title"])}</h1><time datetime="{post["date"]}">{post["date"]}</time></div><div class="prose">{body}</div></article>', math='$' in post['body'] or '\\[' in post['body']))
+        article = (
+            f'<article><div class="post-meta">{breadcrumbs(parent)}'
+            f'<time datetime="{post["date"]}">{post["date"]}</time></div>'
+            f'<h1 class="post-heading">{esc(post["title"])}</h1><div class="prose">{body}</div></article>'
+        )
+        write(post['url'], page(post['title'], article, math='$' in post['body'] or '\\[' in post['body']))
     write('/about/', page('About', f'<h1>About</h1><p>{esc(CONFIG["description"])}</p><ul class="contacts"><li><span>{icon('Email')}Email</span><a href="mailto:{esc(CONFIG["email"])}">{esc(CONFIG["email"])}</a></li><li><span>{icon('GitHub')}GitHub</span><a href="{esc(CONFIG["github"])}">{esc(CONFIG["github"].split("/")[-1])}</a></li><li><span>{icon('Twitter')}Twitter</span><a href="{esc(CONFIG["twitter"])}">@{esc(CONFIG["twitter"].split("/")[-1])}</a></li></ul>', show_search=False))
     # Keep existing search bookmarks, including their query strings.
     write('/search/', '<!doctype html><title>Search</title><script>location.replace("/" + location.search + "#search")</script><a href="/#search">Search</a>')
